@@ -76,8 +76,7 @@ function buildRows() {
 }
 function drawArc(f) {
   const svg = $('arc');
-  const wrap = $('dp-wrap');
-  svg.setAttribute('width', wrap.scrollWidth);
+  svg.setAttribute('width', $('dp-row').scrollWidth);
   svg.setAttribute('height', 46);
   const show = f.phase === 'update' && cols.length;
   svg.classList.toggle('live', Boolean(show));
