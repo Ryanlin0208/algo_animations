@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>139 · Word Break｜演算法動畫</title>
+    <meta
+      name="description"
+      content="判斷字串能否完全拆成字典裡的單字：dp[i] 記錄前綴 s[:i] 拆不拆得開，找到切點就 break。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101923'/%3E%3Cpath d='M8 12h6m-3-3v6M18 20h6' stroke='%2359e0bd' fill='none' stroke-width='2.4'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../assets/theme.css" />
+    <script defer src="algorithm.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../"
+          ><span class="mark">A</span> ALGO ANIMATION</a
+        ><span class="edition">PREFIX DP / 139</span>
+      </header>
+      <section class="heading">
+        <div>
+          <p class="eyebrow">ALGO 139 <span>MEDIUM</span></p>
+          <h1><a class="back-home" href="../">題目目錄</a>Word Break</h1>
+          <p>字串能不能<span class="accent">剛好拆成字典裡的單字</span>？</p>
+        </div>
+        <div class="complexity">
+          TIME <b>O(n³)</b
+          ><small>n² 個切點組合 × 切片比對 O(n)；空間 O(n)</small>
+        </div>
+      </section>
+      <form id="inputs" class="inputs">
+        <label class="array-input"
+          >字串 s<input
+            id="s"
+            value="leetcode"
+            autocomplete="off"
+            spellcheck="false" /></label
+        ><label class="array-input"
+          >wordDict<input
+            id="dict"
+            value="leet, code"
+            autocomplete="off"
+            spellcheck="false" /></label
+        ><button type="submit" class="apply">套用輸入</button>
+        <div class="examples">
+          <span>試試看</span
+          ><button type="button" data-example="classic">經典範例</button
+          ><button type="button" data-example="reuse">單字重複用</button
+          ><button type="button" data-example="fail">差一點拆不開</button
+          ><button type="button" data-example="early">break 提早停</button
+          ><button type="button" data-example="overlap">長短單字混用</button
+          ><button type="button" data-example="none">完全沒有單字</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </form>
+      <div class="workspace">
+        <section
+          class="panel visualization"
+          aria-label="Word Break 前綴 DP 動畫"
+        >
+          <div class="panel-head">
+            <span>01 / 前綴 DP</span><span id="phase" class="tag">SETUP</span>
+          </div>
+          <div class="stats">
+            <div><small>n</small><b id="n">—</b></div>
+            <div><small>i</small><b id="i">—</b></div>
+            <div><small>j</small><b id="j">—</b></div>
+            <div><small>s[j:i]</small><b id="piece">—</b></div>
+            <div><small>dp[n]</small><b id="reach">—</b></div>
+          </div>
+          <div class="row-heading">
+            words <span>橘色：s[j:i] 在字典裡</span>
+          </div>
+          <div id="words" class="chips"></div>
+          <div class="row-heading">
+            s 與 dp <span id="direction">dp[i] = 前 i 個字元拆不拆得開</span>
+          </div>
+          <div class="array-scroll">
+            <div id="strip" class="strip">
+              <div id="chars" class="chars"></div>
+              <div id="dp-row" class="dp-row"></div>
+              <svg id="arc" class="arc" aria-hidden="true">
+                <defs>
+                  <marker
+                    id="arc-head"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerUnits="userSpaceOnUse"
+                    markerWidth="9"
+                    markerHeight="9"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0 0L10 5L0 10z" />
+                  </marker>
+                </defs>
+                <path id="arc-path" d="" />
+                <text id="arc-label" text-anchor="middle"></text>
+              </svg>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="orange"></i>s[j:i] 與 dp[i]</span
+            ><span><i class="mint"></i>True（拆得開）</span
+            ><span><i class="hollow"></i>切點 dp[j]</span>
+          </div>
+          <div class="row-heading">
+            嘗試紀錄 <span>一列一個 i，一格一個 j；空白代表 break 後沒試</span>
+          </div>
+          <div class="array-scroll">
+            <div id="tries" class="tries"></div>
+          </div>
+          <div class="try-legend">
+            <span><i class="t hit"></i>是單字</span
+            ><span><i class="t miss"></i>dp[j] True，但不是單字</span
+            ><span><i class="t skip"></i>dp[j] False，短路</span>
+          </div>
+          <div id="split" class="split" hidden>
+            <div class="row-heading">拆法 <span>動畫額外記下的切點</span></div>
+            <div id="split-bars" class="split-bars"></div>
+          </div>
+          <div class="comparison">
+            <div>
+              <small id="expression-label">目前操作</small
+              ><strong id="expression">—</strong
+              ><span id="operation-note">每次只執行高亮的程式碼</span>
+            </div>
+          </div>
+          <div class="explanation" aria-live="polite">
+            <span id="step-label">STEP 01</span>
+            <h2 id="title"></h2>
+            <p id="note"></p>
+            <output id="result"></output>
+          </div>
+          <div class="controls">
+            <button id="reset" title="重設">重設</button
+            ><button id="prev" title="上一步">上一步</button
+            ><button id="play" class="primary">播放動畫</button
+            ><button id="next">下一步</button
+            ><label class="speed"
+              >速度<select id="speed">
+                <option value="1800">0.5×</option>
+                <option value="900" selected>1×</option>
+                <option value="450">2×</option>
+              </select></label
+            >
+          </div>
+          <div class="timeline">
+            <input
+              id="seek"
+              aria-label="動畫步驟"
+              type="range"
+              min="0"
+              value="0"
+            /><span id="counter"></span>
+          </div>
+        </section>
+        <aside class="panel code-panel">
+          <div class="panel-head">
+            <span>02 / 同步程式碼</span><span class="tag">PYTHON</span>
+          </div>
+          <pre id="code" aria-label="原始 Python 程式碼"></pre>
+          <details class="insight">
+            <summary>原理說明：為什麼看切點？</summary>
+            <h2>整串拆得開，等於找到一個切點：前面拆得開，最後一段是單字。</h2>
+            <p>
+              dp[i] 記錄前 i 個字元 s[:i] 能不能完全拆成單字。dp[0] = True
+              代表空字串，是所有拆法的起點。
+            </p>
+            <p>
+              計算 dp[i] 時，枚舉最後一個單字的起點 j。只要 dp[j] 是 True，而且
+              s[j:i] 在字典裡，s[:i] 就拆得開。dp[j] 都已經算好，因為 j &lt; i。
+            </p>
+            <p>
+              <code>dp[j] and ...</code> 會短路：dp[j] 是 False
+              時連切片都不做。找到一個切點就 break，因為 dp[i]
+              只需要知道「拆不拆得開」，不需要數有幾種拆法。
+            </p>
+            <p>
+              最後的「拆法」只是展示：動畫額外記下每個 dp[i] 變成 True 時用的
+              j，從 n 往回推出一組解，程式本身只回傳 True / False。
+            </p>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        <span>139 / 前綴拆得開 + 最後一段是單字 → 整串拆得開。</span
+        ><span>原生 HTML · CSS · JavaScript</span>
+      </footer>
+    </main>
+  </body>
+</html>

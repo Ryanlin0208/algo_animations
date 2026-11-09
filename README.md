@@ -2,13 +2,14 @@
 
 **網站：<https://ryanlin0208.github.io/algo_animations/>**
 
-二十道互動演算法動畫，使用原生 HTML、CSS、JavaScript；不需要安裝套件、建置或後端服務。
+二十一道互動演算法動畫，使用原生 HTML、CSS、JavaScript；不需要安裝套件、建置或後端服務。
 
 網站部署後，從根目錄的 `index.html` 開始。所有題目與資源使用相對路徑，可放在任意 GitHub 帳號與儲存庫名稱下。
 
 | 題號 | 題目 | 動畫 |
 |---|---|---|
 | 92 | Reverse Linked List II | [開啟](./0092-reverse-linked-list-ii/) |
+| 139 | Word Break | [開啟](./0139-word-break/) |
 | 146 | LRU Cache | [開啟](./0146-lru-cache/) |
 | 207 | Course Schedule | [開啟](./0207-course-schedule/) |
 | 208 | Implement Trie · Prefix Tree | [開啟](./0208-implement-trie/) |
@@ -50,6 +51,7 @@ npx eslint@9.9.1 -c eslint.config.mjs '*/*.js' '*/*.cjs'
 index.html                  題目目錄首頁
 README.md                   專案說明
 0092-reverse-linked-list-ii/
+0139-word-break/
 0146-lru-cache/
 0207-course-schedule/
 0208-implement-trie/
@@ -81,6 +83,7 @@ README.md                   專案說明
 
 ```sh
 node 0092-reverse-linked-list-ii/check.cjs
+node 0139-word-break/check.cjs
 node 0146-lru-cache/check.cjs
 node 0207-course-schedule/check.cjs
 node 0208-implement-trie/check.cjs
