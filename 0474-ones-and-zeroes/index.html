@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>474 · Ones and Zeroes｜演算法動畫</title>
+    <meta
+      name="description"
+      content="最多 m 個 0、n 個 1 能挑幾個字串：二維 0/1 背包，表格由右下往左上填寫。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101923'/%3E%3Cpath d='M8 8h6v6H8zM18 18h6v6h-6zM14 14l4 4' stroke='%2359e0bd' fill='none' stroke-width='2.2'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../assets/theme.css" />
+    <script defer src="algorithm.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../"
+          ><span class="mark">A</span> ALGO ANIMATION</a
+        ><span class="edition">2D 0/1 KNAPSACK / 474</span>
+      </header>
+      <section class="heading">
+        <div>
+          <p class="eyebrow">ALGO 474 <span>MEDIUM</span></p>
+          <h1>
+            <a class="back-home" href="../">題目目錄</a>Ones and Zeroes
+          </h1>
+          <p>
+            背包裝得下 m 個 0、n 個 1，<span class="accent"
+              >最多能放進幾個字串</span
+            >？
+          </p>
+        </div>
+        <div class="complexity">
+          TIME <b>O(L · m · n)</b><small>空間 O(m · n)，L = 字串數</small>
+        </div>
+      </section>
+      <form id="inputs" class="inputs">
+        <label class="array-input"
+          >字串 strs<input
+            id="strs"
+            value="10, 0001, 111001, 1, 0"
+            autocomplete="off"
+            spellcheck="false" /></label
+        ><label
+          >m（0 的上限）<input
+            id="m"
+            value="5"
+            inputmode="numeric"
+            autocomplete="off" /></label
+        ><label
+          >n（1 的上限）<input
+            id="n"
+            value="3"
+            inputmode="numeric"
+            autocomplete="off" /></label
+        ><button type="submit" class="apply">套用輸入</button>
+        <div class="examples">
+          <span>試試看</span
+          ><button type="button" data-example="classic">經典範例</button
+          ><button type="button" data-example="small">小背包</button
+          ><button type="button" data-example="none">都裝不下</button
+          ><button type="button" data-example="zero">m = 0</button
+          ><button type="button" data-example="same">重複字串</button
+          ><button type="button" data-example="trade">取捨</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </form>
+      <div class="workspace">
+        <section class="panel visualization" aria-label="二維 0/1 背包表格動畫">
+          <div class="panel-head">
+            <span>01 / 二維 0/1 背包</span
+            ><span id="phase" class="tag">ALLOCATE</span>
+          </div>
+          <div class="stats">
+            <div><small>s</small><b id="s">—</b></div>
+            <div><small>zeros</small><b id="zeros">—</b></div>
+            <div><small>ones</small><b id="ones">—</b></div>
+            <div><small>i</small><b id="i">—</b></div>
+            <div><small>j</small><b id="j">—</b></div>
+            <div><small>most[m][n]</small><b id="best">—</b></div>
+          </div>
+          <div class="row-heading">
+            strs <span>綠色：已處理；橘色：目前的字串</span>
+          </div>
+          <div id="strs-row" class="chips"></div>
+          <div class="row-heading">
+            most <span id="direction">most[i][j] = 最多 i 個 0、j 個 1 能挑幾個字串</span>
+          </div>
+          <div class="array-scroll">
+            <div id="table-wrap" class="table-wrap">
+              <div id="table" class="table"></div>
+              <svg id="arrow" class="arrow" aria-hidden="true">
+                <defs>
+                  <marker
+                    id="arrow-head"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerUnits="userSpaceOnUse"
+                    markerWidth="9"
+                    markerHeight="9"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0 0L10 5L0 10z" />
+                  </marker>
+                </defs>
+                <path id="arrow-path" d="" />
+                <text id="arrow-label" text-anchor="middle"></text>
+              </svg>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="orange"></i>正在更新的 most[i][j]</span
+            ><span><i class="hollow"></i>來源 most[i − zeros][j − ones]（仍是舊值）</span
+            ><span><i class="raised"></i>這一輪變大的格子</span
+            ><span><i class="faded"></i>容量不夠，這一輪不會動</span>
+          </div>
+          <div class="row-heading">
+            每一輪結束後的表格 <span>一張一個字串，看數字怎麼從右下角長出來</span>
+          </div>
+          <div class="array-scroll">
+            <div id="rounds" class="rounds"></div>
+          </div>
+          <div id="pack" class="pack" hidden>
+            <div class="row-heading">
+              背包內容 <span id="pack-note"></span>
+            </div>
+            <div id="pack-bars" class="pack-bars"></div>
+          </div>
+          <div class="comparison">
+            <div>
+              <small id="expression-label">目前操作</small
+              ><strong id="expression">—</strong
+              ><span id="operation-note">每次只執行高亮的程式碼</span>
+            </div>
+          </div>
+          <div class="explanation" aria-live="polite">
+            <span id="step-label">STEP 01</span>
+            <h2 id="title"></h2>
+            <p id="note"></p>
+            <output id="result"></output>
+          </div>
+          <div class="controls">
+            <button id="reset" title="重設">重設</button
+            ><button id="prev" title="上一步">上一步</button
+            ><button id="play" class="primary">播放動畫</button
+            ><button id="next">下一步</button
+            ><button id="skip" title="跳到這個字串處理完">跳到本輪結束</button
+            ><label class="speed"
+              >速度<select id="speed">
+                <option value="1800">0.5×</option>
+                <option value="900" selected>1×</option>
+                <option value="450">2×</option>
+                <option value="200">4×</option>
+              </select></label
+            >
+          </div>
+          <div class="timeline">
+            <input
+              id="seek"
+              aria-label="動畫步驟"
+              type="range"
+              min="0"
+              value="0"
+            /><span id="counter"></span>
+          </div>
+        </section>
+        <aside class="panel code-panel">
+          <div class="panel-head">
+            <span>02 / 同步程式碼</span><span class="tag">PYTHON</span>
+          </div>
+          <pre id="code" aria-label="原始 Python 程式碼"></pre>
+          <details class="insight">
+            <summary>原理說明：為什麼是二維 0/1 背包？</summary>
+            <h2>背包有兩種容量：0 的數量和 1 的數量。</h2>
+            <p>
+              每個字串是一件物品，重量是「它有幾個 0、幾個 1」，價值都是 1。
+              題目問的就是在兩個容量限制下，最多能放幾件物品。
+            </p>
+            <p>
+              most[i][j] 記錄「用目前看過的字串，最多 i 個 0、j 個 1
+              時能挑幾個」。加入字串 s 時有兩種選擇：不放，維持 most[i][j]；
+              放，先空出 zeros 個 0、ones 個 1，剩下的容量最多能挑
+              most[i − zeros][j − ones] 個，再加上 s 本身。
+            </p>
+            <p>
+              每個字串只能用一次，所以 i、j 都由大往小掃。來源格子在左上方，
+              更新 most[i][j] 時它還沒被這一輪改過；若由小往大，剛放入 s
+              的格子會被同一個字串再用一次。
+            </p>
+            <p>
+              最後的「背包內容」只是展示：動畫保存每一輪結束後的表格，
+              從右下角往回找哪一輪讓格子變大，推出一組解。程式本身只回傳數量。
+            </p>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        <span>474 / 兩種容量的背包 → 表格由右下往左上填。</span
+        ><span>原生 HTML · CSS · JavaScript</span>
+      </footer>
+    </main>
+  </body>
+</html>
