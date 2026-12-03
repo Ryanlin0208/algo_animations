@@ -13,6 +13,7 @@
 | 146 | LRU Cache | [開啟](./0146-lru-cache/) |
 | 207 | Course Schedule | [開啟](./0207-course-schedule/) |
 | 208 | Implement Trie · Prefix Tree | [開啟](./0208-implement-trie/) |
+| 236 | Lowest Common Ancestor of a Binary Tree | [開啟](./0236-lowest-common-ancestor-of-a-binary-tree/) |
 | 238 | Product of Array Except Self | [開啟](./0238-product-of-array-except-self/) |
 | 309 | Best Time to Buy and Sell Stock with Cooldown | [開啟](./0309-best-time-to-buy-and-sell-stock-with-cooldown/) |
 | 394 | Decode String | [開啟](./0394-decode-string/) |
@@ -56,6 +57,7 @@ README.md                   專案說明
 0146-lru-cache/
 0207-course-schedule/
 0208-implement-trie/
+0236-lowest-common-ancestor-of-a-binary-tree/
 0238-product-of-array-except-self/
 0309-best-time-to-buy-and-sell-stock-with-cooldown/
 0394-decode-string/
@@ -89,6 +91,7 @@ node 0139-word-break/check.cjs
 node 0146-lru-cache/check.cjs
 node 0207-course-schedule/check.cjs
 node 0208-implement-trie/check.cjs
+node 0236-lowest-common-ancestor-of-a-binary-tree/check.cjs
 node 0238-product-of-array-except-self/check.cjs
 node 0309-best-time-to-buy-and-sell-stock-with-cooldown/check.cjs
 node 0394-decode-string/check.cjs

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>236 · Lowest Common Ancestor of a Binary Tree｜演算法動畫</title>
+    <meta
+      name="description"
+      content="後序遞迴：每個節點等左右子樹回報找到什麼，p、q 分在兩側的那一層就是最低共同祖先。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101923'/%3E%3Cpath d='M16 10L9 21M16 10l7 11' stroke='%2359e0bd' fill='none' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='3' fill='%23ffb46b'/%3E%3Ccircle cx='9' cy='22' r='3' fill='%2359e0bd'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2359e0bd'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../assets/theme.css" />
+    <script defer src="algorithm.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../"
+          ><span class="mark">A</span> ALGO ANIMATION</a
+        ><span class="edition">BINARY TREE / RECURSION / 236</span>
+      </header>
+      <section class="heading">
+        <div>
+          <p class="eyebrow">ALGO 236 <span>MEDIUM</span></p>
+          <h1>
+            <a class="back-home" href="../">題目目錄</a>Lowest Common Ancestor
+            of a Binary Tree
+          </h1>
+          <p>
+            每個節點先等左右子樹回報，<span class="accent"
+              >p、q 分在兩側的那一層就是答案</span
+            >。
+          </p>
+        </div>
+        <div class="complexity">
+          TIME <b>O(n)</b><small>空間 O(h)，h = 樹高（遞迴堆疊）</small>
+        </div>
+      </section>
+      <form id="inputs" class="inputs">
+        <label class="array-input"
+          >樹（層序陣列）<input
+            id="tree"
+            value="[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]"
+            autocomplete="off"
+            spellcheck="false" /></label
+        ><label
+          >p 的值<input
+            id="p"
+            value="7"
+            inputmode="numeric"
+            autocomplete="off" /></label
+        ><label
+          >q 的值<input
+            id="q"
+            value="0"
+            inputmode="numeric"
+            autocomplete="off" /></label
+        ><button type="submit" class="apply">套用輸入</button>
+        <div class="examples">
+          <span>試試看</span
+          ><button type="button" data-example="classic">分在兩側</button
+          ><button type="button" data-example="ancestor">p 是 q 的祖先</button
+          ><button type="button" data-example="deep">同一側的深處</button
+          ><button type="button" data-example="tiny">只有兩個節點</button
+          ><button type="button" data-example="chain">一條鏈</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </form>
+      <div class="workspace">
+        <section class="panel visualization" aria-label="二元樹遞迴動畫">
+          <div class="panel-head">
+            <span>01 / 後序遞迴走訪</span
+            ><span id="phase" class="tag">INITIALIZE</span>
+          </div>
+          <div class="stats">
+            <div><small>root</small><b id="root"></b></div>
+            <div><small>left</small><b id="left"></b></div>
+            <div><small>right</small><b id="right"></b></div>
+            <div><small>堆疊深度</small><b id="depth"></b></div>
+          </div>
+          <div class="graph-scroll">
+            <svg id="graph" role="img" aria-label="二元樹與遞迴回傳值"></svg>
+          </div>
+          <div class="legend">
+            <span><i class="orange"></i>目前這層的 root</span
+            ><span><i class="mint"></i>在呼叫堆疊上</span
+            ><span><i class="faded"></i>不必走的子樹</span>
+          </div>
+          <div class="stack-wrap">
+            <div class="stack-head">
+              <span>呼叫堆疊</span><small>最上面是正在執行的那一層</small>
+            </div>
+            <ol id="stack" class="call-stack"></ol>
+          </div>
+          <div class="explanation" aria-live="polite">
+            <span id="step-label">STEP 01</span>
+            <h2 id="title"></h2>
+            <p id="note"></p>
+            <output id="result"></output>
+          </div>
+          <div class="controls">
+            <button id="reset" title="重設">重設</button
+            ><button id="prev" title="上一步">上一步</button
+            ><button id="play" class="primary">播放動畫</button
+            ><button id="next">下一步</button
+            ><button id="skip" title="直接看這層遞迴回傳什麼">
+              跳過這層遞迴</button
+            ><label class="speed"
+              >速度<select id="speed">
+                <option value="1800">0.5×</option>
+                <option value="900" selected>1×</option>
+                <option value="450">2×</option>
+                <option value="200">4×</option>
+              </select></label
+            >
+          </div>
+          <div class="timeline">
+            <input
+              id="seek"
+              aria-label="動畫步驟"
+              type="range"
+              min="0"
+              value="0"
+            /><span id="counter"></span>
+          </div>
+        </section>
+        <aside class="panel code-panel">
+          <div class="panel-head">
+            <span>02 / 同步程式碼</span><span class="tag">PYTHON</span>
+          </div>
+          <pre id="code" aria-label="原始 Python 程式碼"></pre>
+          <details class="insight">
+            <summary>原理說明：每一層回傳的到底是什麼？</summary>
+            <h2>回傳值是「這棵子樹裡找到了什麼」。</h2>
+            <p>
+              每次呼叫只回答一個問題：以 root 為根的子樹裡，有沒有 p 或 q？
+              沒有就回傳 None；有其中一個就回傳那個節點；兩個都有，就回傳它們的
+              LCA。圖上每個節點下方的小標籤就是它回報給上層的值。
+            </p>
+            <p>
+              這是後序走訪：先問完左右兩側，才決定自己回傳什麼。如果 left 和
+              right 都不是 None，代表 p、q 分在兩側，兩條路第一次在這裡交會，
+              root 就是最低共同祖先。只有一側有值，就把那個值往上傳。
+            </p>
+            <p>
+              遇到 p 或 q 時直接回傳、不再往下走。若另一個節點在它底下，答案本來就是它自己；
+              若不在，祖先會從另一側找到另一個節點。圖上變淡的就是因此不必走的子樹。
+            </p>
+            <p>
+              root == p 比較的是節點身分（是不是同一個物件），不是值。題目保證值不重複，
+              所以本頁用值輸入 p、q，並在圖上標出對應的節點。
+            </p>
+            <p>
+              每個節點最多走一次，時間 O(n)；遞迴堆疊最深是樹高 h，最壞
+              （一條鏈）是 O(n)。動畫限制 2–20 個節點、最多 6 層，空節點的呼叫
+              以虛線小圓表示。
+            </p>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        <span>236 / 左右各找到一個 → 這裡就是交會點。</span
+        ><span>原生 HTML · CSS · JavaScript</span>
+      </footer>
+    </main>
+  </body>
+</html>
