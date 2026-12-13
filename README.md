@@ -15,6 +15,7 @@
 | 208 | Implement Trie · Prefix Tree | [開啟](./0208-implement-trie/) |
 | 236 | Lowest Common Ancestor of a Binary Tree | [開啟](./0236-lowest-common-ancestor-of-a-binary-tree/) |
 | 238 | Product of Array Except Self | [開啟](./0238-product-of-array-except-self/) |
+| 300 | Longest Increasing Subsequence | [開啟](./0300-longest-increasing-subsequence/) |
 | 309 | Best Time to Buy and Sell Stock with Cooldown | [開啟](./0309-best-time-to-buy-and-sell-stock-with-cooldown/) |
 | 394 | Decode String | [開啟](./0394-decode-string/) |
 | 416 | Partition Equal Subset Sum | [開啟](./0416-partition-equal-subset-sum/) |
@@ -59,6 +60,7 @@ README.md                   專案說明
 0208-implement-trie/
 0236-lowest-common-ancestor-of-a-binary-tree/
 0238-product-of-array-except-self/
+0300-longest-increasing-subsequence/
 0309-best-time-to-buy-and-sell-stock-with-cooldown/
 0394-decode-string/
 0416-partition-equal-subset-sum/
@@ -93,6 +95,7 @@ node 0207-course-schedule/check.cjs
 node 0208-implement-trie/check.cjs
 node 0236-lowest-common-ancestor-of-a-binary-tree/check.cjs
 node 0238-product-of-array-except-self/check.cjs
+node 0300-longest-increasing-subsequence/check.cjs
 node 0309-best-time-to-buy-and-sell-stock-with-cooldown/check.cjs
 node 0394-decode-string/check.cjs
 node 0416-partition-equal-subset-sum/check.cjs

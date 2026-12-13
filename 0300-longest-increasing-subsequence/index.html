@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>300 · Longest Increasing Subsequence｜演算法動畫</title>
+    <meta
+      name="description"
+      content="dp[i] = 以 nums[i] 結尾的最長遞增子序列：長條圖上往前找比較矮的柱子，接在最長的那條後面。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101923'/%3E%3Cpath d='M8 24v-5M14 24v-9M20 24v-12M26 24v-16' stroke='%2359e0bd' fill='none' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../assets/theme.css" />
+    <script defer src="algorithm.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../"
+          ><span class="mark">A</span> ALGO ANIMATION</a
+        ><span class="edition">1D DP / 300</span>
+      </header>
+      <section class="heading">
+        <div>
+          <p class="eyebrow">ALGO 300 <span>MEDIUM</span></p>
+          <h1>
+            <a class="back-home" href="../">題目目錄</a>Longest Increasing
+            Subsequence
+          </h1>
+          <p>
+            每個數字往前找比自己小的，<span class="accent"
+              >接在最長的那條後面</span
+            >。
+          </p>
+        </div>
+        <div class="complexity">
+          TIME <b>O(n²)</b><small>每個 i 掃過前面所有 j；空間 O(n)</small>
+        </div>
+      </section>
+      <form id="inputs" class="inputs">
+        <label class="array-input"
+          >nums<input
+            id="nums"
+            value="10, 9, 2, 5, 3, 7, 101, 18"
+            autocomplete="off"
+            spellcheck="false" /></label
+        ><button type="submit" class="apply">套用輸入</button>
+        <div class="examples">
+          <span>試試看</span
+          ><button type="button" data-example="classic">經典範例</button
+          ><button type="button" data-example="dips">高低交錯</button
+          ><button type="button" data-example="late">後段翻盤</button
+          ><button type="button" data-example="equal">全部相同</button
+          ><button type="button" data-example="down">完全遞減</button
+          ><button type="button" data-example="single">只有一個</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </form>
+      <div class="workspace">
+        <section class="panel visualization" aria-label="LIS 動態規劃動畫">
+          <div class="panel-head">
+            <span>01 / 長條圖與 dp</span
+            ><span id="phase" class="tag">SETUP</span>
+          </div>
+          <div class="stats">
+            <div><small>i</small><b id="i">—</b></div>
+            <div><small>j</small><b id="j">—</b></div>
+            <div><small>nums[i]</small><b id="ni">—</b></div>
+            <div><small>dp[i]</small><b id="di">—</b></div>
+          </div>
+          <div class="row-heading">
+            nums 與 dp <span id="direction">柱高依大小排序，下方格子 = dp</span>
+          </div>
+          <div class="array-scroll chart-scroll">
+            <svg id="chart" class="chart" role="img" aria-label="nums 長條圖、dp 格子與比較箭頭">
+              <defs>
+                <marker
+                  id="arc-head"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerUnits="userSpaceOnUse"
+                  markerWidth="9"
+                  markerHeight="9"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M0 0L10 5L0 10z" />
+                </marker>
+              </defs>
+              <g id="chart-body"></g>
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i class="orange"></i>nums[i]，正在算的 dp[i]</span
+            ><span><i class="mint"></i>以 nums[j] 結尾的子序列</span
+            ><span><i class="hollow"></i>虛線：比 nums[i] 矮才能接</span>
+          </div>
+          <div class="row-heading">
+            比較紀錄 <span>一列一個 i，一格一個 j；數字是 dp[j] + 1</span>
+          </div>
+          <div class="array-scroll">
+            <div id="tries" class="tries"></div>
+          </div>
+          <div class="try-legend">
+            <span><i class="t up"></i>讓 dp[i] 變大</span
+            ><span><i class="t same"></i>能接，但沒有更長</span
+            ><span><i class="t no"></i>nums[j] ≥ nums[i]，不能接</span>
+          </div>
+          <div class="comparison">
+            <div>
+              <small id="expression-label">目前操作</small
+              ><strong id="expression">—</strong
+              ><span id="operation-note">每次只執行高亮的程式碼</span>
+            </div>
+          </div>
+          <div class="explanation" aria-live="polite">
+            <span id="step-label">STEP 01</span>
+            <h2 id="title"></h2>
+            <p id="note"></p>
+            <output id="result"></output>
+          </div>
+          <div class="controls">
+            <button id="reset" title="重設">重設</button
+            ><button id="prev" title="上一步">上一步</button
+            ><button id="play" class="primary">播放動畫</button
+            ><button id="next">下一步</button
+            ><button id="skip" title="直接看這個 i 的 dp 定案">
+              跳到本輪結束</button
+            ><label class="speed"
+              >速度<select id="speed">
+                <option value="1800">0.5×</option>
+                <option value="900" selected>1×</option>
+                <option value="450">2×</option>
+                <option value="200">4×</option>
+              </select></label
+            >
+          </div>
+          <div class="timeline">
+            <input
+              id="seek"
+              aria-label="動畫步驟"
+              type="range"
+              min="0"
+              value="0"
+            /><span id="counter"></span>
+          </div>
+        </section>
+        <aside class="panel code-panel">
+          <div class="panel-head">
+            <span>02 / 同步程式碼</span><span class="tag">PYTHON</span>
+          </div>
+          <pre id="code" aria-label="原始 Python 程式碼"></pre>
+          <details class="insight">
+            <summary>原理說明：為什麼要「以 nums[i] 結尾」？</summary>
+            <h2>固定結尾，才知道下一個數字能不能接上去。</h2>
+            <p>
+              dp[i] 記錄以 nums[i] 結尾的最長遞增子序列長度。固定了最後一個數字，
+              下一個數字只要比它大就能接上，長度 +1；不必知道前面整條長什麼樣子。
+            </p>
+            <p>
+              算 dp[i] 時看所有 j &lt; i：nums[j] &lt; nums[i] 代表 nums[i]
+              可以接在以 nums[j] 結尾的那條後面，長度是 dp[j] + 1。全部取最大值；
+              一個都接不上就維持 1，也就是自己一個數字。
+            </p>
+            <p>
+              最長的那條不一定以最後一個數字結尾，所以答案是 max(dp)，不是
+              dp[-1]。題目要求嚴格遞增，相同的數字不能接。
+            </p>
+            <p>
+              圖上的折線只是展示：動畫額外記下每個 dp[i] 最後是被哪個 j
+              撐大的，往回追出一組實際的子序列。程式本身只回傳長度。
+            </p>
+            <p>
+              兩層迴圈共比較 n(n − 1) / 2 次，時間 O(n²)、空間 O(n)。
+              另有二分搜尋的 O(n log n) 解法。動畫限制 1–16 個整數，範圍 −999
+              到 999。
+            </p>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        <span>300 / 往前找比自己小的，接在最長的那條後面。</span
+        ><span>原生 HTML · CSS · JavaScript</span>
+      </footer>
+    </main>
+  </body>
+</html>
